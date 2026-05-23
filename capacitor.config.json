@@ -1,0 +1,13 @@
+{
+  "appId": "com.scrs.app",
+  "appName": "Smart City Report",
+  "webDir": "public",
+  "server": {
+    "cleartext": true
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}

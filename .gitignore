@@ -1,0 +1,6 @@
+node_modules/
+android/app/build/
+android/capacitor/build/
+android/.gradle/
+.gradle/
+*.log

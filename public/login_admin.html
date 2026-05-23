@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Admin Login - SCRS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+
+    <div id="loginScreen" class="mobile-screen">
+        <div class="login-wrapper">
+            <!-- Decorative background -->
+            <div class="login-bg-shape"
+                style="background: radial-gradient(circle, rgba(59, 130, 246, 0.25) 0%, transparent 70%);"></div>
+            <div class="login-bg-shape-2"
+                style="background: radial-gradient(circle, rgba(13, 189, 139, 0.15) 0%, transparent 70%);"></div>
+
+            <div class="login-content">
+                <div class="login-logo-area">
+                    <div class="login-logo-circle"
+                        style="background: linear-gradient(135deg, var(--blue), #60a5fa); box-shadow: 0 8px 30px var(--blue-bg);">
+                        <svg width="32" height="32" fill="none" viewBox="0 0 24 24">
+                            <path fill="#fff"
+                                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95.49-7.4-2.33-7.93-6.28A7.007 7.007 0 0112 6c1.94 0 3.7.8 4.96 2.08L14.12 11H17a5 5 0 01-4 6.9v2.03z" />
+                        </svg>
+                    </div>
+                    <h1 class="login-title">SCRS<br>
+                        <p class="login-subtitle">Smart City Report System</p>
+                </div>
+
+                <form id="loginForm" class="login-form">
+                    <div class="input-group">
+                        <label>Username</label>
+                        <div class="input-wrapper">
+                            <svg class="input-icon" width="20" height="20" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                            <input type="text" id="loginUsername" placeholder="admin">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Password</label>
+                        <div class="input-wrapper">
+                            <svg class="input-icon" width="20" height="20" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 15v2m-6 4h12a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                            </svg>
+                            <input type="password" id="loginPassword" placeholder="••••••">
+                        </div>
+                    </div>
+                    <button type="submit" class="login-btn"
+                        style="background: linear-gradient(135deg, var(--blue), #60a5fa); box-shadow: 0 4px 20px var(--blue-bg);">
+                        <span>Masuk sebagai Admin</span>
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                    </button>
+                </form>
+                <p class="login-hint">Demo: <strong>admin</strong> / <strong>admin123</strong></p>
+                <p class="login-hint" style="margin-top: 10px;"><a href="login.html"
+                        style="color: var(--text-muted); text-decoration: none;">Kembali ke portal User</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer"></div>
+
+    <script src="config.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const user = document.getElementById("loginUsername").value;
+            const pass = document.getElementById("loginPassword").value;
+
+            if (user && pass) {
+                const formData = new FormData();
+                formData.append('action', 'login_admin');
+                formData.append('username', user);
+                formData.append('password', pass);
+
+                try {
+                    const response = await fetch(API_BASE_URL + '/auth.php', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.status === 'success') {
+                        localStorage.setItem("admin_loggedin", "true");
+                        localStorage.setItem("admin_user", result.admin.username);
+                        showToast("Login berhasil!", "success");
+                        setTimeout(() => {
+                            window.location.href = "admin.html";
+                        }, 1000);
+                    } else {
+                        showToast(result.message, "error");
+                    }
+                } catch (error) {
+                    showToast("Gagal menghubungi server", "error");
+                }
+            } else {
+                showToast("Harap isi username dan password", "error");
+            }
+        });
+
+        function showToast(msg, type = "success") {
+            const toastContainer = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+            toast.className = `toast toast-${type}`;
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                padding: 10px 20px;
+                border-radius: 20px;
+                background: ${type === 'success' ? '#3b82f6' : '#ef4444'};
+                color: white;
+                font-size: 14px;
+                font-weight: 600;
+                z-index: 9999;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            `;
+            toast.innerText = msg;
+            toastContainer.appendChild(toast);
+
+            // Trigger reflow
+            void toast.offsetWidth;
+            toast.style.opacity = "1";
+
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+    </script>
+</body>
+
+</html>
